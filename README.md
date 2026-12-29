@@ -37,7 +37,7 @@ Backfill bounds are half-open UTC dates, limited to 31 days. They filter the thr
 |---|---|---|
 | Phase 0 | Requirements, domain, contracts, seven ADRs and critical review | 24 examples across 12 types/two versions, negative cases, schema and semantic contract checks |
 | Foundation | Seeded Python generator, static references, strict validation, configurable quality | Unit, contract, calendar, compatibility and business-rule tests |
-| Local lake | Raw preservation; Bronze/Silver/Gold Parquet; correction history; quarantine; atomic commit | Duplicate, conflict, late-event, replay, checksum, backfill and failure-recovery tests |
+| Local lake | Raw preservation; Bronze/Silver/Gold Parquet; correction history; quarantine; atomic commit | Replay/backfill checks plus real SIGKILL, competing writers and readers verifying complete releases |
 | Products | Six exact product schemas; facts/dimensions; three feature outputs | Executed SQL, grain, quantity, FK, temporal availability and deterministic result tests |
 | Spark | Actual PySpark projections of canonical Silver, joins, windows, partitioned writes | JVM integration and actual EMR job; all projection business columns match local SQL |
 | AWS integration | Kinesis producer, Lambda quarantine signals, Firehose capture bridge, Terraform | Real delivery, duplicates, malformed bytes, denied writes, retry exhaustion and replay |
@@ -45,6 +45,8 @@ Backfill bounds are half-open UTC dates, limited to 31 days. They filter the thr
 | Operations | CLI, benchmark harnesses, runbooks, bounded metrics and CI | Real local/cloud measurements, CloudWatch failure alarm observed; final billing pending |
 
 The product surface comprises `order_fulfillment`, `shipment_lifecycle`, `facility_performance`, `carrier_performance`, `delivery_reliability`, and `inventory_movements`. Each has a machine-readable owner role, schema, grain, quality rules, SLA targets, lineage, usage restrictions and cost metadata. Source completeness, transformation coverage and rejected-record reconciliation are separate measures. Targets are not achieved SLAs.
+
+[Process reliability acceptance](docs/process-reliability.md) exercises four abrupt-crash boundaries, distinct/identical concurrent publishers, a killed lock holder and a reader pinned to the previous release. These are real local subprocess tests over all 22 artifacts; they need no AWS deployment and do not claim physical power-loss or distributed transaction guarantees.
 
 ## Spark
 

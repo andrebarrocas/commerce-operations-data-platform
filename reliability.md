@@ -16,10 +16,11 @@ Local work uses an OS advisory lock held across reading current state, writing a
 | Missing lifecycle predecessor | Incomplete product until history arrives | Late-event replay repairs lifecycle |
 | Impossible lifecycle | Quality issue blocks affected output publication | Correct source event, then rerun |
 | Exception before commit | Committed head unchanged | Failpoint/restart test |
-| Worker interruption | Unreferenced run; raw remains | Restart, inspect old run, then retention cleanup |
+| Local publisher process interruption | Unreferenced run; durable raw remains; OS releases the lock | Actual SIGKILL/restart and killed-lock-holder tests; compare all products to a clean rebuild |
+| Distributed Spark worker/host loss | Outside the local publisher's demonstrated guarantees | Requires a separate worker-loss or physical host-loss experiment |
 | Bad historical correction | Reject unresolved/cyclic/cross-entity references | Correct chain before replay |
 | Unknown expected count | Completeness `unknown` | Supply producer manifest; never infer success from no data |
-| AWS delivery/permissions failure | CloudWatch alarms plus raw retention | Requires cloud fault drill; not demonstrated by local mocks |
+| AWS delivery/permissions failure | CloudWatch alarms plus raw retention | Actual 2026-11-08 stream denial/retry-exhaustion/replay drill; not inferred from local mocks |
 
 ## Replay and backfill runbook
 
@@ -43,7 +44,7 @@ No personal data is generated. Use IAM roles/default credential chain; never emb
 
 ## Verified local implementation details
 
-Raw files, output artifacts and directory entries are fsynced before a head publication; the head itself is replaced and its directory fsynced. This provides the intended durable ordering on a filesystem that honors fsync. Process failpoints cover after Silver, before commit and lost acknowledgement after commit; no physical power-cut experiment has been performed. Exact reruns verify every committed Parquet checksum before reuse.
+Raw files, output artifacts and directory entries are fsynced before a head publication; the head itself is replaced and its directory fsynced. This provides the intended durable ordering on a filesystem that honors fsync. Exception failpoints are complemented by actual SIGKILL at four write/publication boundaries, OS-observed lock contention, a killed lock holder and independent readers. No physical power-cut experiment has been performed. Exact reruns verify every committed Parquet checksum before reuse. See [process reliability acceptance and limits](docs/process-reliability.md).
 
 Canonical Silver removes diagnostic trace IDs and normalizes observation-time spelling to UTC microseconds; raw retains the original bytes. Business timestamp strings are part of semantic identity and must be stable across retries. Known correction chains are resolved after observation-time filtering and before filtering effective business time, preventing a known correction to a future effective time from resurrecting its superseded fact.
 

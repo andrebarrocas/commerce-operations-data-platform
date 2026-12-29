@@ -22,7 +22,7 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["spark: requires Java 17 and PySpark", "integration: local end to end"]
+markers = ["spark: requires Java 17 and PySpark", "integration: local end to end", "process: POSIX subprocess crash/concurrency acceptance"]
 
 [tool.ruff]
 line-length = 100
