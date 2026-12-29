@@ -28,9 +28,27 @@ From the repository root, using the documented Python development dependencies:
 
 ```sh
 python -m pytest -m process -q
+make process-test
+python scripts/verify_local_reliability.py --trials 3 \
+  --work var/process-probe-new --output var/process-results.json
 ```
 
 The suite uses fresh temporary lakes and complete Bronze/Silver/product/model/feature output. It checks controlled interleavings; it is not an exhaustive proof of every possible schedule or filesystem implementation.
+
+The measurement command refuses existing work/evidence paths, records partial results as failed if a scenario fails, and verifies that the harness and ingestion implementation did not change during measurement. Its scratch directory remains available for inspection. CI runs pytest and the measurement CLI in a dedicated Ubuntu job with only the Python `dev` extra. It retains JSON results, JUnit XML and worker stderr for 14 days; generated lake data is not uploaded. `make check` includes the process tests locally, while the CI jobs split ordinary checks and process acceptance to keep failure ownership clear.
+
+## Observed local run — 2026-12-29
+
+[Machine-readable evidence](../benchmarks/local-process-reliability-2026-12-29.json): all eight scenarios passed in three fresh trials, for 24 completed checks. Each scenario produced the same logical result across trials and matched its clean rebuild. The crash/reader/identical-input cases used 129 unique events; distinct-batch and killed-holder cases used 175. These intentionally small correctness fixtures do not establish scale or a recovery SLO.
+
+| Crash boundary | Median observed recovery | Recovery work |
+|---|---:|---|
+| After Silver | 0.1168 s | Rebuild all products from retained raw |
+| Before head replacement | 0.1145 s | Rebuild all products from retained raw |
+| Immediately after head replacement | 0.0018 s | Verify/reuse the committed release |
+| After durable commit, before acknowledgement | 0.0019 s | Verify/reuse the committed release |
+
+Recovery time starts when the old batch is resubmitted and ends when the normal publisher returns. It excludes fixture generation, the kill acknowledgement and the independent clean-reference rebuild. Writer completion timings include process startup and deliberately controlled contention. Measurements are from the recorded normal desktop environment, not an isolated load-test host. The JSON includes all raw samples and measurement boundaries; no AWS extrapolation is made.
 
 ## Scope limits
 

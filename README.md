@@ -48,6 +48,14 @@ The product surface comprises `order_fulfillment`, `shipment_lifecycle`, `facili
 
 [Process reliability acceptance](docs/process-reliability.md) exercises four abrupt-crash boundaries, distinct/identical concurrent publishers, a killed lock holder and a reader pinned to the previous release. These are real local subprocess tests over all 22 artifacts; they need no AWS deployment and do not claim physical power-loss or distributed transaction guarantees.
 
+```sh
+make process-test
+python scripts/verify_local_reliability.py --trials 3 \
+  --work var/process-probe-new --output var/process-results.json
+```
+
+Use fresh paths: the measurement command refuses to overwrite existing work or evidence. [Recorded local results](benchmarks/local-process-reliability-2026-12-29.json) contain three trials per scenario, actual recovery times and environment/harness hashes. CI runs a separate process-reliability job and retains its JSON results, JUnit report and bounded diagnostics as an artifact. `make check` includes the process tests; Java/Spark remains an explicit additional gate.
+
 ## Spark
 
 Install Java 17 and set `JAVA_HOME`, then:

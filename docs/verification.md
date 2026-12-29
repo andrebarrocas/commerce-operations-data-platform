@@ -35,3 +35,9 @@ The implementation review found and fixed source-frame ambiguity, calendar valid
 ## Interpreting completion
 
 The repository contains a verified local implementation and a supervised AWS acceptance run. It does **not** constitute an operational fully scheduled AWS platform. The 2026-11-08 gates passed for streaming delivery/failure recovery, EMR projection parity and Redshift load/transaction/concurrency checks. The final local suite passed **122 tests**, including the JVM Spark test; Ruff, configured mypy and machine-readable contract validation passed. Remaining work includes distributed raw-to-Silver execution/orchestration, transactional S3/Glue publication, worker/host-loss experiments, production-scale warehouse tuning, sustained SLA evidence and final billing reconciliation.
+
+## Local process acceptance — 2026-12-29
+
+The updated complete local suite passed **130 tests**, including eight new process cases and the existing JVM Spark test. Ruff lint/formatting, configured mypy and all contract checks passed. A separate three-trial execution completed 24 actual process checks, with complete artifact verification and identical logical results against clean rebuilds. See [process acceptance](process-reliability.md) and [recorded measurements](../benchmarks/local-process-reliability-2026-12-29.json).
+
+No AWS resources were created or contacted for this milestone. It closes controlled local SIGKILL/concurrency/read-consistency coverage. Spark worker loss, physical host/power loss, distributed cloud publication and sustained operational SLOs remain separate gates. A dedicated GitHub Actions job executes the process suite and measurement CLI and retains JSON/JUnit/diagnostic artifacts.

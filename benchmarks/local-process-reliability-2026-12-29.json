@@ -1,0 +1,420 @@
+{
+  "state": "pass",
+  "observed_at": "2026-12-29T17:10:17.214006+00:00",
+  "scope": "Controlled single-host POSIX process failures on synthetic local files; not power loss, disk failure, S3 transactions, Spark worker loss or an SLO",
+  "aws_resources_created": 0,
+  "trials_per_scenario": 3,
+  "implementation_hash": "1a5f598ef9f77c4ab48e238a5ff722b9a933d21eac69d250ce08476e79cef830",
+  "harness_sha256": "3fbfa5c261dede2a12c7d8bd9fa207922886c8f24d79d360f3fe2c984102f2a7",
+  "environment": {
+    "os": "macOS-27.3.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "python": "3.11.14",
+    "logical_cpus": 10,
+    "packages": {
+      "pyarrow": "23.0.1",
+      "duckdb": "1.5.6",
+      "jsonschema": "4.26.0"
+    }
+  },
+  "measurement_boundaries": {
+    "recovery_seconds": "From resubmitting the old batch to run() returning; new batch is recovered from retained raw; excludes clean-reference rebuild",
+    "termination_ack_seconds": "SIGKILL request through wait() observing exit -9",
+    "completion_seconds": "Writer process startup, controlled lock contention and completion; excludes fixture baseline and reference rebuild"
+  },
+  "results": [
+    {
+      "trial": 1,
+      "scenario": "sigkill_after_silver",
+      "state": "pass",
+      "signal": "SIGKILL",
+      "exit_code": -9,
+      "head_after_kill": "previous",
+      "termination_ack_seconds": 0.0012968750088475645,
+      "recovery_seconds": 0.11590483400505036,
+      "reused_committed_release": false,
+      "producer_resubmitted_new_batch": false,
+      "accepted_unique": 129,
+      "artifacts_verified": 22,
+      "logical_hash": "712f2fa5d4acd908a0776acaf26cf767c5bebb3dc5cffc358ddaee10e533a08e",
+      "matches_clean_rebuild": true
+    },
+    {
+      "trial": 1,
+      "scenario": "sigkill_before_head_replace",
+      "state": "pass",
+      "signal": "SIGKILL",
+      "exit_code": -9,
+      "head_after_kill": "previous",
+      "termination_ack_seconds": 0.003838541975710541,
+      "recovery_seconds": 0.11637154099298641,
+      "reused_committed_release": false,
+      "producer_resubmitted_new_batch": false,
+      "accepted_unique": 129,
+      "artifacts_verified": 22,
+      "logical_hash": "712f2fa5d4acd908a0776acaf26cf767c5bebb3dc5cffc358ddaee10e533a08e",
+      "matches_clean_rebuild": true
+    },
+    {
+      "trial": 1,
+      "scenario": "sigkill_after_head_replace",
+      "state": "pass",
+      "signal": "SIGKILL",
+      "exit_code": -9,
+      "head_after_kill": "new",
+      "termination_ack_seconds": 0.0038398750475607812,
+      "recovery_seconds": 0.0018477500416338444,
+      "reused_committed_release": true,
+      "producer_resubmitted_new_batch": false,
+      "accepted_unique": 129,
+      "artifacts_verified": 22,
+      "logical_hash": "712f2fa5d4acd908a0776acaf26cf767c5bebb3dc5cffc358ddaee10e533a08e",
+      "matches_clean_rebuild": true
+    },
+    {
+      "trial": 1,
+      "scenario": "sigkill_after_commit",
+      "state": "pass",
+      "signal": "SIGKILL",
+      "exit_code": -9,
+      "head_after_kill": "new",
+      "termination_ack_seconds": 0.00383687496650964,
+      "recovery_seconds": 0.0018005000310949981,
+      "reused_committed_release": true,
+      "producer_resubmitted_new_batch": false,
+      "accepted_unique": 129,
+      "artifacts_verified": 22,
+      "logical_hash": "712f2fa5d4acd908a0776acaf26cf767c5bebb3dc5cffc358ddaee10e533a08e",
+      "matches_clean_rebuild": true
+    },
+    {
+      "trial": 1,
+      "scenario": "concurrent_distinct_batches",
+      "state": "pass",
+      "actual_lock_contention_observed": true,
+      "owner_killed": false,
+      "waiting_writer_reused_release": false,
+      "completion_seconds": 0.6602267919806764,
+      "accepted_unique": 175,
+      "artifacts_verified": 22,
+      "logical_hash": "c0a4aa2e1202d4bf96a88aeaef122ce49cab35623687c1cd1af6ee286de60561",
+      "matches_clean_rebuild": true
+    },
+    {
+      "trial": 1,
+      "scenario": "concurrent_identical_input",
+      "state": "pass",
+      "actual_lock_contention_observed": true,
+      "owner_killed": false,
+      "waiting_writer_reused_release": true,
+      "completion_seconds": 0.47861420799745247,
+      "accepted_unique": 129,
+      "artifacts_verified": 22,
+      "logical_hash": "712f2fa5d4acd908a0776acaf26cf767c5bebb3dc5cffc358ddaee10e533a08e",
+      "matches_clean_rebuild": true
+    },
+    {
+      "trial": 1,
+      "scenario": "killed_lock_holder",
+      "state": "pass",
+      "actual_lock_contention_observed": true,
+      "owner_killed": true,
+      "waiting_writer_reused_release": false,
+      "completion_seconds": 0.5387693329830654,
+      "accepted_unique": 175,
+      "artifacts_verified": 22,
+      "logical_hash": "c0a4aa2e1202d4bf96a88aeaef122ce49cab35623687c1cd1af6ee286de60561",
+      "matches_clean_rebuild": true
+    },
+    {
+      "trial": 1,
+      "scenario": "reader_during_publication",
+      "state": "pass",
+      "verified_snapshots": 14,
+      "observed_run_keys": [
+        "4a2a91f9fa2790699620df763a61a85bd1823cacf6839db99d31d44b95e925f2",
+        "7782ebf791b1f3fe20937f99fde8a868664aac01963bf28cc9acea716cf2ed3b"
+      ],
+      "pinned_snapshots_verified_after_publication": 1,
+      "artifacts_per_snapshot": 22,
+      "matches_clean_rebuild": true,
+      "logical_hash": "712f2fa5d4acd908a0776acaf26cf767c5bebb3dc5cffc358ddaee10e533a08e"
+    },
+    {
+      "trial": 2,
+      "scenario": "sigkill_after_silver",
+      "state": "pass",
+      "signal": "SIGKILL",
+      "exit_code": -9,
+      "head_after_kill": "previous",
+      "termination_ack_seconds": 0.0012915419647470117,
+      "recovery_seconds": 0.1167829159530811,
+      "reused_committed_release": false,
+      "producer_resubmitted_new_batch": false,
+      "accepted_unique": 129,
+      "artifacts_verified": 22,
+      "logical_hash": "712f2fa5d4acd908a0776acaf26cf767c5bebb3dc5cffc358ddaee10e533a08e",
+      "matches_clean_rebuild": true
+    },
+    {
+      "trial": 2,
+      "scenario": "sigkill_before_head_replace",
+      "state": "pass",
+      "signal": "SIGKILL",
+      "exit_code": -9,
+      "head_after_kill": "previous",
+      "termination_ack_seconds": 0.0038287920178845525,
+      "recovery_seconds": 0.11434066598303616,
+      "reused_committed_release": false,
+      "producer_resubmitted_new_batch": false,
+      "accepted_unique": 129,
+      "artifacts_verified": 22,
+      "logical_hash": "712f2fa5d4acd908a0776acaf26cf767c5bebb3dc5cffc358ddaee10e533a08e",
+      "matches_clean_rebuild": true
+    },
+    {
+      "trial": 2,
+      "scenario": "sigkill_after_head_replace",
+      "state": "pass",
+      "signal": "SIGKILL",
+      "exit_code": -9,
+      "head_after_kill": "new",
+      "termination_ack_seconds": 0.003824500017799437,
+      "recovery_seconds": 0.001896624977234751,
+      "reused_committed_release": true,
+      "producer_resubmitted_new_batch": false,
+      "accepted_unique": 129,
+      "artifacts_verified": 22,
+      "logical_hash": "712f2fa5d4acd908a0776acaf26cf767c5bebb3dc5cffc358ddaee10e533a08e",
+      "matches_clean_rebuild": true
+    },
+    {
+      "trial": 2,
+      "scenario": "sigkill_after_commit",
+      "state": "pass",
+      "signal": "SIGKILL",
+      "exit_code": -9,
+      "head_after_kill": "new",
+      "termination_ack_seconds": 0.0038160000112839043,
+      "recovery_seconds": 0.0018653750303201377,
+      "reused_committed_release": true,
+      "producer_resubmitted_new_batch": false,
+      "accepted_unique": 129,
+      "artifacts_verified": 22,
+      "logical_hash": "712f2fa5d4acd908a0776acaf26cf767c5bebb3dc5cffc358ddaee10e533a08e",
+      "matches_clean_rebuild": true
+    },
+    {
+      "trial": 2,
+      "scenario": "concurrent_distinct_batches",
+      "state": "pass",
+      "actual_lock_contention_observed": true,
+      "owner_killed": false,
+      "waiting_writer_reused_release": false,
+      "completion_seconds": 0.6583127080230042,
+      "accepted_unique": 175,
+      "artifacts_verified": 22,
+      "logical_hash": "c0a4aa2e1202d4bf96a88aeaef122ce49cab35623687c1cd1af6ee286de60561",
+      "matches_clean_rebuild": true
+    },
+    {
+      "trial": 2,
+      "scenario": "concurrent_identical_input",
+      "state": "pass",
+      "actual_lock_contention_observed": true,
+      "owner_killed": false,
+      "waiting_writer_reused_release": true,
+      "completion_seconds": 0.4776450420031324,
+      "accepted_unique": 129,
+      "artifacts_verified": 22,
+      "logical_hash": "712f2fa5d4acd908a0776acaf26cf767c5bebb3dc5cffc358ddaee10e533a08e",
+      "matches_clean_rebuild": true
+    },
+    {
+      "trial": 2,
+      "scenario": "killed_lock_holder",
+      "state": "pass",
+      "actual_lock_contention_observed": true,
+      "owner_killed": true,
+      "waiting_writer_reused_release": false,
+      "completion_seconds": 0.5368270830367692,
+      "accepted_unique": 175,
+      "artifacts_verified": 22,
+      "logical_hash": "c0a4aa2e1202d4bf96a88aeaef122ce49cab35623687c1cd1af6ee286de60561",
+      "matches_clean_rebuild": true
+    },
+    {
+      "trial": 2,
+      "scenario": "reader_during_publication",
+      "state": "pass",
+      "verified_snapshots": 14,
+      "observed_run_keys": [
+        "4a2a91f9fa2790699620df763a61a85bd1823cacf6839db99d31d44b95e925f2",
+        "7782ebf791b1f3fe20937f99fde8a868664aac01963bf28cc9acea716cf2ed3b"
+      ],
+      "pinned_snapshots_verified_after_publication": 1,
+      "artifacts_per_snapshot": 22,
+      "matches_clean_rebuild": true,
+      "logical_hash": "712f2fa5d4acd908a0776acaf26cf767c5bebb3dc5cffc358ddaee10e533a08e"
+    },
+    {
+      "trial": 3,
+      "scenario": "sigkill_after_silver",
+      "state": "pass",
+      "signal": "SIGKILL",
+      "exit_code": -9,
+      "head_after_kill": "previous",
+      "termination_ack_seconds": 0.0038213750231079757,
+      "recovery_seconds": 0.1168304169550538,
+      "reused_committed_release": false,
+      "producer_resubmitted_new_batch": false,
+      "accepted_unique": 129,
+      "artifacts_verified": 22,
+      "logical_hash": "712f2fa5d4acd908a0776acaf26cf767c5bebb3dc5cffc358ddaee10e533a08e",
+      "matches_clean_rebuild": true
+    },
+    {
+      "trial": 3,
+      "scenario": "sigkill_before_head_replace",
+      "state": "pass",
+      "signal": "SIGKILL",
+      "exit_code": -9,
+      "head_after_kill": "previous",
+      "termination_ack_seconds": 0.0038221669965423644,
+      "recovery_seconds": 0.1145306249964051,
+      "reused_committed_release": false,
+      "producer_resubmitted_new_batch": false,
+      "accepted_unique": 129,
+      "artifacts_verified": 22,
+      "logical_hash": "712f2fa5d4acd908a0776acaf26cf767c5bebb3dc5cffc358ddaee10e533a08e",
+      "matches_clean_rebuild": true
+    },
+    {
+      "trial": 3,
+      "scenario": "sigkill_after_head_replace",
+      "state": "pass",
+      "signal": "SIGKILL",
+      "exit_code": -9,
+      "head_after_kill": "new",
+      "termination_ack_seconds": 0.0038202080177143216,
+      "recovery_seconds": 0.001803708029910922,
+      "reused_committed_release": true,
+      "producer_resubmitted_new_batch": false,
+      "accepted_unique": 129,
+      "artifacts_verified": 22,
+      "logical_hash": "712f2fa5d4acd908a0776acaf26cf767c5bebb3dc5cffc358ddaee10e533a08e",
+      "matches_clean_rebuild": true
+    },
+    {
+      "trial": 3,
+      "scenario": "sigkill_after_commit",
+      "state": "pass",
+      "signal": "SIGKILL",
+      "exit_code": -9,
+      "head_after_kill": "new",
+      "termination_ack_seconds": 0.003814249997958541,
+      "recovery_seconds": 0.0018592920387163758,
+      "reused_committed_release": true,
+      "producer_resubmitted_new_batch": false,
+      "accepted_unique": 129,
+      "artifacts_verified": 22,
+      "logical_hash": "712f2fa5d4acd908a0776acaf26cf767c5bebb3dc5cffc358ddaee10e533a08e",
+      "matches_clean_rebuild": true
+    },
+    {
+      "trial": 3,
+      "scenario": "concurrent_distinct_batches",
+      "state": "pass",
+      "actual_lock_contention_observed": true,
+      "owner_killed": false,
+      "waiting_writer_reused_release": false,
+      "completion_seconds": 0.6600234580109827,
+      "accepted_unique": 175,
+      "artifacts_verified": 22,
+      "logical_hash": "c0a4aa2e1202d4bf96a88aeaef122ce49cab35623687c1cd1af6ee286de60561",
+      "matches_clean_rebuild": true
+    },
+    {
+      "trial": 3,
+      "scenario": "concurrent_identical_input",
+      "state": "pass",
+      "actual_lock_contention_observed": true,
+      "owner_killed": false,
+      "waiting_writer_reused_release": true,
+      "completion_seconds": 0.4844369580387138,
+      "accepted_unique": 129,
+      "artifacts_verified": 22,
+      "logical_hash": "712f2fa5d4acd908a0776acaf26cf767c5bebb3dc5cffc358ddaee10e533a08e",
+      "matches_clean_rebuild": true
+    },
+    {
+      "trial": 3,
+      "scenario": "killed_lock_holder",
+      "state": "pass",
+      "actual_lock_contention_observed": true,
+      "owner_killed": true,
+      "waiting_writer_reused_release": false,
+      "completion_seconds": 0.6912341249990277,
+      "accepted_unique": 175,
+      "artifacts_verified": 22,
+      "logical_hash": "c0a4aa2e1202d4bf96a88aeaef122ce49cab35623687c1cd1af6ee286de60561",
+      "matches_clean_rebuild": true
+    },
+    {
+      "trial": 3,
+      "scenario": "reader_during_publication",
+      "state": "pass",
+      "verified_snapshots": 15,
+      "observed_run_keys": [
+        "4a2a91f9fa2790699620df763a61a85bd1823cacf6839db99d31d44b95e925f2",
+        "7782ebf791b1f3fe20937f99fde8a868664aac01963bf28cc9acea716cf2ed3b"
+      ],
+      "pinned_snapshots_verified_after_publication": 1,
+      "artifacts_per_snapshot": 22,
+      "matches_clean_rebuild": true,
+      "logical_hash": "712f2fa5d4acd908a0776acaf26cf767c5bebb3dc5cffc358ddaee10e533a08e"
+    }
+  ],
+  "summaries": {
+    "concurrent_distinct_batches": {
+      "trials": 3,
+      "identical_logical_results": true,
+      "median_completion_seconds": 0.6600234580109827
+    },
+    "concurrent_identical_input": {
+      "trials": 3,
+      "identical_logical_results": true,
+      "median_completion_seconds": 0.47861420799745247
+    },
+    "killed_lock_holder": {
+      "trials": 3,
+      "identical_logical_results": true,
+      "median_completion_seconds": 0.5387693329830654
+    },
+    "reader_during_publication": {
+      "trials": 3,
+      "identical_logical_results": true
+    },
+    "sigkill_after_commit": {
+      "trials": 3,
+      "identical_logical_results": true,
+      "median_recovery_seconds": 0.0018592920387163758
+    },
+    "sigkill_after_head_replace": {
+      "trials": 3,
+      "identical_logical_results": true,
+      "median_recovery_seconds": 0.0018477500416338444
+    },
+    "sigkill_after_silver": {
+      "trials": 3,
+      "identical_logical_results": true,
+      "median_recovery_seconds": 0.1167829159530811
+    },
+    "sigkill_before_head_replace": {
+      "trials": 3,
+      "identical_logical_results": true,
+      "median_recovery_seconds": 0.1145306249964051
+    }
+  },
+  "elapsed_seconds_including_fixtures_and_reference_rebuilds": 17.310623041994404
+}

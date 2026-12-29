@@ -56,3 +56,9 @@ python scripts/benchmark_spark.py --manifest var/lake/head.json \
 EMR 7.12.0 / Spark 3.5.6-amzn-1 processed the captured Silver snapshot in 17.225 driver-measured transformation seconds, with 70 AWS execution seconds and 126.866 submission-to-terminal seconds. All three projections matched the local SQL products. The initial permission failure is retained alongside successful retry evidence.
 
 Redshift correctness passed for 1,099 shipments. AUTO, EVEN and KEY benchmark variants each used one warmup and three measured trials over carrier aggregates, order joins and time predicates; results matched. [Observed medians and samples](benchmarks/aws-2026-11-08/redshift-benchmark.json) and [actual plans/query receipts](benchmarks/aws-2026-11-08/redshift-statements.json) are retained. This small population tests the harness, not production-scale tuning; no speedup or preferred layout is claimed.
+
+## Observed process reliability — 2026-12-29
+
+[Recorded process results](benchmarks/local-process-reliability-2026-12-29.json) cover three trials of eight actual subprocess scenarios: four SIGKILL boundaries, distinct/identical concurrent publishers, a killed lock holder and a reader spanning publication. All 24 checks passed and matched clean rebuilds across all 22 artifacts. The fixtures use 129 or 175 unique events and explicitly include duplicate and malformed input.
+
+Median recovery was 0.1168 s after Silver and 0.1145 s before head replacement, including full product rebuilds from retained raw. After replacement/commit, checksum-verified reuse took medians of 0.0018/0.0019 s. These are measured correctness-fixture timings, not production RTOs, capacity figures or comparisons with the larger October workloads. Python 3.11.14, macOS 27.3.1/arm64, DuckDB 1.5.6 and PyArrow 23.0.1 are recorded with the implementation/harness hashes. See [the detailed protocol and exclusions](docs/process-reliability.md).
