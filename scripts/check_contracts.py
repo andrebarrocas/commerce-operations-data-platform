@@ -9,7 +9,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main() -> None:
-    schemas = list((ROOT / "contracts").glob("*.schema.json"))
+    schemas = list((ROOT / "contracts").glob("*.schema.json")) + list(
+        (ROOT / "contracts/incremental").glob("*.schema.json")
+    )
     if len(schemas) < 2:
         raise SystemExit("Event and product schemas are required")
     for path in schemas:

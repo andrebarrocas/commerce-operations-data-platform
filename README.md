@@ -39,12 +39,23 @@ Backfill bounds are half-open UTC dates, limited to 31 days. They filter the thr
 | Foundation | Seeded Python generator, static references, strict validation, configurable quality | Unit, contract, calendar, compatibility and business-rule tests |
 | Local lake | Raw preservation; Bronze/Silver/Gold Parquet; correction history; quarantine; atomic commit | Replay/backfill checks plus real SIGKILL, competing writers and readers verifying complete releases |
 | Products | Six exact product schemas; facts/dimensions; three feature outputs | Executed SQL, grain, quantity, FK, temporal availability and deterministic result tests |
+| Incremental Gold | Affected-date planning and independent `facility_performance` releases with immutable partition reuse | Full SQL parity, late/corrected history, replay, quality failures, recovery and actual PySpark |
 | Spark | Actual PySpark projections of canonical Silver, joins, windows, partitioned writes | JVM integration and actual EMR job; all projection business columns match local SQL |
 | AWS integration | Kinesis producer, Lambda quarantine signals, Firehose capture bridge, Terraform | Real delivery, duplicates, malformed bytes, denied writes, retry exhaustion and replay |
 | Warehouse | Redshift COPY, atomic MERGE/ledger, tombstones, session-local staging | Real rollback/replay/concurrency tests; small AUTO/EVEN/KEY and materialized-view experiment |
 | Operations | CLI, benchmark harnesses, runbooks, bounded metrics and CI | Real local/cloud measurements, CloudWatch failure alarm observed; final billing pending |
 
 The product surface comprises `order_fulfillment`, `shipment_lifecycle`, `facility_performance`, `carrier_performance`, `delivery_reliability`, and `inventory_movements`. Each has a machine-readable owner role, schema, grain, quality rules, SLA targets, lineage, usage restrictions and cost metadata. Source completeness, transformation coverage and rejected-record reconciliation are separate measures. Targets are not achieved SLAs.
+
+[Incremental facility processing](docs/incremental-facility.md) compares canonical Silver snapshots, recomputes affected UTC dates and reuses verified unchanged daily Parquet files. Package corrections propagate into dependent dispatch dates. A separate manifest-aware reader preserves the existing logical schema, including the snapshot cutoff on reused rows. Discovery still scans complete Silver snapshots; the benchmark measures that cost alongside output reuse. This path is local and requires no AWS credentials.
+
+```sh
+commerce facility-plan --source-manifest var/demo/lake/head.json \
+  --store var/facility --output var/facility-plan.json
+commerce facility-update --source-manifest var/demo/lake/head.json \
+  --store var/facility --plan var/facility-plan.json
+commerce facility-read --manifest var/facility/head.json --output var/facility.parquet
+```
 
 [Process reliability acceptance](docs/process-reliability.md) exercises four abrupt-crash boundaries, distinct/identical concurrent publishers, a killed lock holder and a reader pinned to the previous release. These are real local subprocess tests over all 22 artifacts; they need no AWS deployment and do not claim physical power-loss or distributed transaction guarantees.
 

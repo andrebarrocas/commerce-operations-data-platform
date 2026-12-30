@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/commerce/contracts/incremental/facility.schema.json",
+  "title": "Local incremental facility plan and release, physical layout 1.0.0",
+  "oneOf": [{"$ref": "#/$defs/plan"}, {"$ref": "#/$defs/release"}],
+  "$defs": {
+    "hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "parent": {"anyOf": [{"$ref": "#/$defs/hash"}, {"type": "null"}]},
+    "engine": {"enum": ["duckdb", "spark"]},
+    "metrics": {"type": "object", "additionalProperties": {"type": "number", "minimum": 0}},
+    "source": {
+      "type": "object", "additionalProperties": false,
+      "required": ["manifest_path", "manifest_sha256", "run_key", "raw_sources", "as_of", "silver_path", "silver_sha256", "bytes", "row_count"],
+      "properties": {
+        "manifest_path": {"type": "string", "minLength": 1},
+        "manifest_sha256": {"$ref": "#/$defs/hash"},
+        "run_key": {"$ref": "#/$defs/hash"},
+        "raw_sources": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/hash"}},
+        "as_of": {"type": "string", "format": "date-time"},
+        "silver_path": {"type": "string", "minLength": 1},
+        "silver_sha256": {"$ref": "#/$defs/hash"},
+        "bytes": {"type": "integer", "minimum": 1},
+        "row_count": {"type": "integer", "minimum": 0}
+      }
+    },
+    "hour": {
+      "type": "object", "additionalProperties": false,
+      "required": ["facility_id", "window_start"],
+      "properties": {"facility_id": {"type": "string", "minLength": 1}, "window_start": {"type": "string", "format": "date-time"}}
+    },
+    "check": {
+      "type": "object", "additionalProperties": false,
+      "required": ["rule_id", "state", "failed", "checked", "severity", "detail"],
+      "properties": {
+        "rule_id": {"type": "string"}, "state": {"enum": ["pass", "not_applicable"]},
+        "failed": {"type": "integer", "maximum": 0, "minimum": 0},
+        "checked": {"type": "integer", "minimum": 0},
+        "severity": {"enum": ["error", "warning"]}, "detail": {"type": "string"}
+      }
+    },
+    "partition": {
+      "type": "object", "additionalProperties": false,
+      "required": ["path", "sha256", "bytes", "row_count", "keys", "quality"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1}, "sha256": {"$ref": "#/$defs/hash"},
+        "bytes": {"type": "integer", "minimum": 1}, "row_count": {"type": "integer", "minimum": 1},
+        "keys": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/hour"}},
+        "quality": {"type": "array", "items": {"$ref": "#/$defs/check"}}
+      }
+    },
+    "plan": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "version", "product", "parent_release_id", "source", "engine", "build_fingerprint", "reference_hash", "contract_hash", "changed_event_slots", "affected_dates", "affected_hours", "affected_shipments", "selected_events", "selection_sha256", "full_rebuild_reasons", "plan_id", "metrics"],
+      "properties": {
+        "kind": {"const": "facility_plan"}, "version": {"const": "1.0.0"}, "product": {"const": "facility_performance"},
+        "parent_release_id": {"$ref": "#/$defs/parent"}, "source": {"$ref": "#/$defs/source"},
+        "engine": {"$ref": "#/$defs/engine"}, "build_fingerprint": {"$ref": "#/$defs/hash"},
+        "reference_hash": {"$ref": "#/$defs/hash"}, "contract_hash": {"$ref": "#/$defs/hash"},
+        "changed_event_slots": {"type": "integer", "minimum": 0},
+        "affected_dates": {"type": "array", "uniqueItems": true, "items": {"type": "string", "format": "date"}},
+        "affected_hours": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/hour"}},
+        "affected_shipments": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "selected_events": {"type": "integer", "minimum": 0}, "selection_sha256": {"$ref": "#/$defs/hash"},
+        "full_rebuild_reasons": {"type": "array", "items": {"type": "string"}},
+        "plan_id": {"$ref": "#/$defs/hash"}, "metrics": {"$ref": "#/$defs/metrics"}
+      }
+    },
+    "release": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "version", "product", "contract_version", "contract_hash", "store_root", "manifest_path", "release_id", "parent_release_id", "source", "engine", "build_fingerprint", "reference_hash", "as_of", "published_at", "applied_plan_id", "partitions", "completeness", "metrics"],
+      "properties": {
+        "kind": {"const": "facility_release"}, "version": {"const": "1.0.0"}, "product": {"const": "facility_performance"},
+        "contract_version": {"const": "1.0.0"}, "contract_hash": {"$ref": "#/$defs/hash"},
+        "store_root": {"type": "string", "minLength": 1}, "release_id": {"$ref": "#/$defs/hash"},
+        "manifest_path": {"type": "string", "minLength": 1},
+        "parent_release_id": {"$ref": "#/$defs/parent"}, "source": {"$ref": "#/$defs/source"},
+        "engine": {"$ref": "#/$defs/engine"}, "build_fingerprint": {"$ref": "#/$defs/hash"}, "reference_hash": {"$ref": "#/$defs/hash"},
+        "as_of": {"type": "string", "format": "date-time"}, "published_at": {"type": "string", "format": "date-time"},
+        "applied_plan_id": {"$ref": "#/$defs/hash"},
+        "partitions": {"type": "object", "propertyNames": {"format": "date"}, "additionalProperties": {"$ref": "#/$defs/partition"}},
+        "completeness": {
+          "type": "object", "additionalProperties": false, "required": ["state", "expected_rows", "published_rows"],
+          "properties": {"state": {"const": "pass"}, "expected_rows": {"type": "integer", "minimum": 0}, "published_rows": {"type": "integer", "minimum": 0}}
+        },
+        "metrics": {"$ref": "#/$defs/metrics"}
+      }
+    }
+  }
+}

@@ -71,7 +71,74 @@ def main() -> None:
     )
     demo.add_argument("--orders", type=int, default=1000)
     demo.add_argument("--directory", type=Path, default=Path("var/demo"))
+    for command in ("facility-plan", "facility-update"):
+        facility = sub.add_parser(
+            command, help="Plan or publish incremental facility Gold from committed Silver"
+        )
+        facility.add_argument("--source-manifest", type=Path, required=True)
+        facility.add_argument("--store", type=Path, required=True)
+        facility.add_argument("--engine", choices=("duckdb", "spark"), default="duckdb")
+        facility.add_argument("--max-partitions", type=int, default=31)
+        if command == "facility-plan":
+            facility.add_argument("--output", type=Path)
+        else:
+            facility.add_argument(
+                "--plan", type=Path, help="Optional saved plan; reject if its pinned inputs changed"
+            )
+    export = sub.add_parser(
+        "facility-read",
+        help="Read a pinned incremental release and materialize its logical contract",
+    )
+    export.add_argument("--manifest", type=Path, required=True)
+    export.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    if args.command.startswith("facility-"):
+        from commerce_platform.incremental.model import document
+        from commerce_platform.incremental.planner import plan
+        from commerce_platform.incremental.store import read_product, update
+
+        if args.command == "facility-read":
+            import pyarrow.parquet as pq
+
+            if args.output.exists():
+                raise FileExistsError("Choose a new export path")
+            table = read_product(args.manifest)
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            pq.write_table(table, args.output, compression="zstd")
+            print(json.dumps({"rows": len(table), "output": str(args.output)}))
+        elif args.command == "facility-plan":
+            result = plan(
+                args.source_manifest,
+                args.store,
+                engine=args.engine,
+                max_partitions=args.max_partitions,
+            )
+            if args.output:
+                args.output.parent.mkdir(parents=True, exist_ok=True)
+                with args.output.open("x") as stream:
+                    json.dump(result, stream, indent=2)
+            print(json.dumps(result, indent=2))
+        else:
+            result = update(
+                args.source_manifest,
+                args.store,
+                engine=args.engine,
+                max_partitions=args.max_partitions,
+                expected_plan=document(args.plan) if args.plan else None,
+            )
+            print(
+                json.dumps(
+                    {
+                        "release_id": result["release"]["release_id"],
+                        "reused": result["reused"],
+                        "manifest": result["release"]["manifest_path"],
+                        "affected_dates": result["plan"]["affected_dates"],
+                        "metrics": result["metrics"],
+                    },
+                    indent=2,
+                )
+            )
+        return
     if args.command == "generate":
         events, control = write_workload(
             args.output, args.orders, args.seed, args.start, args.faults

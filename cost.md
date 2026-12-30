@@ -17,6 +17,8 @@ No AWS resources are provisioned by local development commands. No AWS bill, sav
 
 Local disk bytes and CPU/wall time are useful sizing observations, not conversions to cloud dollars. Full snapshot rewrite costs grow with retained history. An incremental format is warranted when measured rewrite cost or concurrency needs exceed the simpler design's limits; see the Iceberg ADR.
 
+The local incremental facility benchmark measures rewritten Parquet bytes, complete manifest/head bytes, full Silver discovery reads and checksummed reused files separately. Reduced Parquet writes alone do not establish lower total I/O, runtime or AWS cost. Old sources, referenced partitions and failed attempts consume retained local disk until deliberately removed; no automatic collector is implemented. The commands and CI checks in this milestone use no AWS resources.
+
 ## Guardrails
 
 Set resource maximum capacity, idle stop, short log retention, raw/snapshot lifecycle, and a budget alarm before cloud experiments. Use a small explicit generation count by default. Keep Redshift optional and start only for a planned benchmark. Infrastructure destruction and state changes require deliberate operator commands. Record start/end time and verify resources actually stopped. A budget alarm does not enforce a hard spending cap.

@@ -79,4 +79,6 @@ Contract shape validation must be supplemented by checks that key/rule column na
 
 ## Change process
 
+The independent incremental facility store adds a [plan/release layout contract](contracts/incremental/facility.schema.json), version 1.0.0, without changing the six public product contracts. It pins source, implementation, reference and logical contract identities, and declares the complete daily partition map and quality evidence. Its physical files omit `updated_at`; the manifest-aware reader materializes that logical column from the selected release cutoff. Consumers must read through that reader or export the full logical schema. Reused physical files do not imply stale logical cutoffs. Details and migration/retention limits are in [incremental facility processing](docs/incremental-facility.md).
+
 A contract change is reviewed together with positive/negative fixtures, compatibility classification, migration/replay impact, consumer notes, and updated lineage. The CI contract gate validates schemas and fixtures without accessing AWS. Published data pins contract version, code revision and source snapshot. The supported-version list and decoder registry must change together. No consumer discovers breaking changes by receiving a subtly different Parquet file.

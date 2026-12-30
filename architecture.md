@@ -11,6 +11,9 @@ flowchart LR
   S --> G[SQL Gold products and dimensions]
   G --> F[Point-in-time feature datasets]
   S --> SP[Local PySpark distributed batch]
+  S --> IP[Facility impact planner and affected-date SQL or Spark]
+  IP --> IH[Independent incremental product manifest]
+  IH --> IR[Logical facility reader with partition reuse]
   G --> M[Immutable run manifest]
   M --> H[Atomic committed head]
   V --> Q[Quarantine JSONL with reasons]
@@ -84,5 +87,7 @@ See `docs/phase-0-review.md`, `roadmap.md`, `reliability.md`, `benchmarks.md` an
 The implemented local path writes 22 Parquet artifacts: Bronze, audit Silver history, effective Silver events, six contracted products, ten dimensional projections and three feature datasets. The three daily/hourly product tables support bounded backfill filtering in a separate namespace. Full entity/fact/feature artifacts retain complete context; this is documented behavior rather than general partition replacement.
 
 The Spark job consumes the exact canonical Silver file from a committed manifest and writes three distributed serving projections. It uses shuffle aggregations, exploded order lines, joins, ranking and a time-range window. It is a separate validated computation, not a claim that all Python reconciliation has been ported to Spark.
+
+An additional [incremental facility publisher](docs/incremental-facility.md) reads old/new canonical Silver snapshots, plans affected event dates and package-to-dispatch dependencies, and recomputes only those daily business partitions using DuckDB SQL or real local PySpark. Its independent manifest references both newly written and verified reused immutable files; it does not modify the original 22-artifact lake release. The logical reader overlays `updated_at` from release metadata so cutoff advancement remains compatible with the public contract without rewriting unchanged files. Source discovery still scans full Silver and all reused files receive integrity checks. Single-host publication, retained history and bounded driver memory remain explicit constraints; cloud raw-to-Silver and downstream feature refresh are separate work. See [ADR 0009](docs/adr/0009-incremental-facility-product.md).
 
 AWS source adapters and Terraform have both local boundary tests and supervised cloud acceptance. The Firehose capture bridge reads an explicitly named S3 object/version, preserves bytes and uses its original LastModified as a conservative batch availability time. Lambda uses Kinesis arrival for its independent signals. Actual EMR projections matched local SQL, and Redshift COPY/MERGE passed rollback, replay and concurrent-session checks. Automatically scheduled distributed raw-to-Silver processing and an S3/Glue release coordinator remain unimplemented; no unattended full AWS pipeline is claimed.

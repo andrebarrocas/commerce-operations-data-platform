@@ -11,5 +11,7 @@ These records describe independently designed portfolio decisions. â€œAcceptedâ€
 | [0005](0005-parquet-first-and-iceberg-adoption-threshold.md) | Constrained Parquet snapshots and Iceberg adoption threshold |
 | [0006](0006-idempotency-and-publication.md) | Event identity, deterministic reruns, and publication |
 | [0007](0007-replay-backfill-and-correction.md) | Bounded replay, recovery, and historical correction |
+| [0008](0008-isolated-failed-batch-destination.md) | Isolated failed Lambda batches and restricted lake writes |
+| [0009](0009-incremental-facility-product.md) | Incremental facility aggregates and manifest-aware immutable partition reuse |
 
 Official service and format documentation was consulted on 2026-10-04. Pin runtime/provider versions during implementation and verify service-specific assumptions with AWS integration evidence before presenting them as exercised behavior.
