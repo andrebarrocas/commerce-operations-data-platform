@@ -18,6 +18,15 @@ jobs:
           cache: pip
       - run: pip install -c requirements.lock -e '.[dev,aws]'
       - run: make contracts test lint types
+      - name: Verify incremental publication measurement harness
+        run: python scripts/benchmark_incremental_facility.py --days 3 --orders-per-day 4 --trials 1 --work var/incremental-smoke --output var/incremental-report.json
+      - name: Retain incremental correctness smoke evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: incremental-facility-smoke
+          path: var/incremental-report.json
+          retention-days: 14
   process-reliability:
     runs-on: ubuntu-24.04
     timeout-minutes: 10

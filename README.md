@@ -49,6 +49,8 @@ The product surface comprises `order_fulfillment`, `shipment_lifecycle`, `facili
 
 [Incremental facility processing](docs/incremental-facility.md) compares canonical Silver snapshots, recomputes affected UTC dates and reuses verified unchanged daily Parquet files. Package corrections propagate into dependent dispatch dates. A separate manifest-aware reader preserves the existing logical schema, including the snapshot cutoff on reused rows. Discovery still scans complete Silver snapshots; the benchmark measures that cost alongside output reuse. This path is local and requires no AWS credentials.
 
+The complete local suite passed 149 tests, including actual PySpark. In the [recorded local workload](benchmarks/local-incremental-facility-2026-12-30.json), an update over 29,971 canonical events rewrote three daily partitions and reused nineteen, with full SQL parity. [Measurement notes](benchmarks.md) include discovery and metadata costs plus a separate Spark experiment; reduced writes are not a claim of general speedup.
+
 ```sh
 commerce facility-plan --source-manifest var/demo/lake/head.json \
   --store var/facility --output var/facility-plan.json

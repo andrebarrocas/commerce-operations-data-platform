@@ -62,3 +62,28 @@ Redshift correctness passed for 1,099 shipments. AUTO, EVEN and KEY benchmark va
 [Recorded process results](benchmarks/local-process-reliability-2026-12-29.json) cover three trials of eight actual subprocess scenarios: four SIGKILL boundaries, distinct/identical concurrent publishers, a killed lock holder and a reader spanning publication. All 24 checks passed and matched clean rebuilds across all 22 artifacts. The fixtures use 129 or 175 unique events and explicitly include duplicate and malformed input.
 
 Median recovery was 0.1168 s after Silver and 0.1145 s before head replacement, including full product rebuilds from retained raw. After replacement/commit, checksum-verified reuse took medians of 0.0018/0.0019 s. These are measured correctness-fixture timings, not production RTOs, capacity figures or comparisons with the larger October workloads. Python 3.11.14, macOS 27.3.1/arm64, DuckDB 1.5.6 and PyArrow 23.0.1 are recorded with the implementation/harness hashes. See [the detailed protocol and exclusions](docs/process-reliability.md).
+
+## Incremental facility publication — 2026-12-30
+
+The [target-only measurement harness](scripts/benchmark_incremental_facility.py) compares a fresh full `facility_performance` publication with an incremental update of that same product. It includes planning, source discovery, reused-file integrity, compute, quality, daily Parquet, complete manifests and head fsync. Upstream raw-to-Silver ingestion and the independent nineteen-output SQL correctness oracle are excluded. One package correction crosses midnight; one coherent late order changes another date. All logical columns match the oracle (floating measures use absolute tolerance 1e-9); unchanged file descriptors remain identical, replay writes nothing, and injected pre-publication recovery preserves the previous head and restores parity.
+
+[DuckDB evidence](benchmarks/local-incremental-facility-2026-12-30.json): 2,100 initial orders over 21 generated days, 29,971 latest canonical events, 523 facility-hour output rows and 22 daily partitions. Three trials follow a smaller warmup and alternate comparison order. macOS 27.3.1/arm64, Python 3.11.14, DuckDB 1.5.6 and PyArrow 23.0.1; a normal desktop with warm filesystem caches, not an isolated capacity experiment.
+
+| Median or fixed count per trial | Fresh full facility product | Incremental update |
+|---|---:|---:|
+| Silver rows read for discovery | 29,971 | 59,938 (old + new) |
+| Silver Parquet bytes read | 2,079,808 | 4,158,581 |
+| Selected transform rows, including package context | 10,649 | 1,113 |
+| Daily partitions written / reused | 22 / 0 | 3 / 19 |
+| New Parquet bytes | 90,369 | 12,016 |
+| Reused Parquet bytes verified | 0 | 78,353 |
+| Complete manifest + head bytes written | 123,034 | 123,502 |
+| Compute time | 0.0468 s | 0.0227 s |
+| Quality time | 0.0892 s | 0.0102 s |
+| Client completion | 1.0480 s | 0.9261 s |
+
+The independent recovery call took 0.9312 s; median exact replay took 0.5014 s while reading one source snapshot and verifying all 22 output files. These fixture timings are not operational RTOs or established performance improvements. Full discovery and growing metadata remain material costs; fewer Parquet writes do not imply partition-pruned source reads or lower AWS charges.
+
+[Actual PySpark evidence](benchmarks/spark-incremental-facility-2026-12-30.json) uses a separate smaller workload: 210 initial orders over seven days, 2,993 latest canonical events, 151 facility-hour rows and eight output dates. PySpark 3.5.7 / Java 17.0.20.1 ran three measured trials in one `local[2]` session after warmup; session startup of 1.6656 s is recorded separately. Full/incremental median compute was 0.5190/0.5423 s and client completion was 0.6684/0.6814 s. The update wrote three dates (11,747 Parquet bytes) and reused five; the full build wrote eight (31,783 bytes). The smaller input did **not** make this incremental Spark run faster. Its timings are not comparable to the larger DuckDB workload or to EMR. Parquet materialization uses the bounded local Python publisher after Spark aggregation.
+
+Run the commands in [the incremental guide](docs/incremental-facility.md) with fresh work/result paths. CI also runs a three-day, four-orders/day, one-trial correctness smoke and retains its JSON; that smoke is not comparative performance evidence. No AWS resources were created or contacted for these experiments.
